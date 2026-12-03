@@ -1,25 +1,28 @@
-"""draft.yaml -> resume.pdf (+ .png) via Typst, auto-fitted to exactly one full page.
+"""Render a named resume PDF and PNG via Typst, auto-fitted to one page.
 
 Layout is code, not model judgment: the template has fixed styles and three knobs (size, lead, gap). `fit` tries
 presets from loosest to tightest, keeps the loosest that fits on one page, and reports how full the page is plus
 plain-code layout warnings (long bullets, short last lines, keyword overuse). The draft author only changes content.
 
-`build(..., preview=True)` works on unapproved drafts (writes preview.pdf/png with a DRAFT footer);
-the final build refuses unless the user set `approved: true`.
+`build(..., preview=True)` works on unapproved drafts (writes preview.pdf/png with a DRAFT footer).
+The final build requires approval in the draft or a recorded approval for that exact version.
 """
 import json
 import shutil
 import subprocess
 from dataclasses import dataclass, field
+from hashlib import sha256
 from pathlib import Path
 
 import yaml
 
 from . import ROOT
 from .check import MAIN, check_draft
+from .resume_files import named_resume
 
 REQUIRED = ["header", "experience", "education", "skills"]
 TEMPLATE = ROOT / "templates" / "resume.typ"
+APPROVAL_FILE = ".resume-approval"
 
 # Loosest first. Font size is fixed at 10pt (every style): page fill comes from content, not bigger text or airy spacing.
 # Only small spacing adjustments are allowed (lead and gap in em, see templates/resume.typ).
@@ -181,24 +184,35 @@ def _validate(job_dir: Path, draft: dict):
         raise SystemExit("draft.yaml problems:\n  " + "\n  ".join(problems))
 
 
+def record_approval(job_dir: Path) -> None:
+    """Record the user's explicit approval of the current draft without editing it."""
+    draft_bytes = (job_dir / "draft.yaml").read_bytes()
+    _validate(job_dir, yaml.safe_load(draft_bytes))
+    (job_dir / APPROVAL_FILE).write_text(sha256(draft_bytes).hexdigest() + "\n")
+
+
 def build(job_dir: Path, preview: bool = False, style: str | None = None) -> tuple[Path, Fit]:
     job_dir = Path(job_dir)
     draft_path = job_dir / "draft.yaml"
-    draft = yaml.safe_load(draft_path.read_text())
+    draft_bytes = draft_path.read_bytes()
+    draft = yaml.safe_load(draft_bytes)
     if not preview and draft.get("approved") is not True:
-        raise SystemExit(f"{draft_path} is not approved. Review it and set `approved: true` "
-                         "(or run `hj build --preview` to look at it first).")
+        approval = job_dir / APPROVAL_FILE
+        if not approval.exists() or approval.read_text().strip() != sha256(draft_bytes).hexdigest():
+            raise SystemExit(f"{draft_path} has no approval for this version. Review the preview, "
+                             "then record explicit user approval with `hj approve` or set `approved: true`.")
     _validate(job_dir, draft)
     if not shutil.which("typst"):
         raise SystemExit("typst not found. Install with `brew install typst`.")
     f = fit(draft_path, draft, style)
     name = "preview" if preview else "resume"
+    pdf = job_dir / "preview.pdf" if preview else named_resume(job_dir)
     for old in job_dir.glob(f"{name}-*.png"):   # drop stale pages from earlier renders
         old.unlink()
     base = ["typst", "compile", "--root", str(ROOT), *_inputs(_rel(draft_path), f.preset, preview, style),
             str(TEMPLATE)]
-    for target in ([str(job_dir / f"{name}.pdf")], ["--ppi", "110", str(job_dir / f"{name}-{{p}}.png")]):
+    for target in ([str(pdf)], ["--ppi", "110", str(job_dir / f"{name}-{{p}}.png")]):
         r = subprocess.run(base + target, capture_output=True, text=True)
         if r.returncode:
             raise SystemExit(f"typst failed:\n{r.stderr.strip()}")
-    return job_dir / f"{name}.pdf", f
+    return pdf, f

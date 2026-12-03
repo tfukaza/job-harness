@@ -1,7 +1,7 @@
 """Fill plan: everything an agent needs to fill an application in the USER'S OWN browser with whatever browser or
 computer-use tool it has (Claude in Chrome, Claude/Codex computer use, cmux-cua, chrome-devtools MCP, ...).
 
-The harness stays tool-agnostic: it decides WHAT goes into the form (answers.yaml, resume.pdf) and WHETHER the agent
+The harness stays tool-agnostic: it decides WHAT goes into the form (answers.yaml, the final resume) and WHETHER the agent
 may click Submit (the same gates as `hj apply --submit`). The agent's own tool decides HOW to click and type.
 """
 import json
@@ -9,11 +9,13 @@ from pathlib import Path
 
 import yaml
 
-from .base import MODE, application_url, detect_ats, _yolo_gate
+from ..resume_files import resume_for_job
+from .base import application_url, detect_ats, mode_config, _yolo_gate
 
 
 def build(job_dir: Path, url: str) -> dict:
     job_dir = Path(job_dir).resolve()
+    pdf = resume_for_job(job_dir)
     form = json.loads((job_dir / "form.json").read_text()) if (job_dir / "form.json").exists() else []
     a = yaml.safe_load((job_dir / "answers.yaml").read_text()) or {}
     answers = {f["label"].strip().lower(): f for f in a.get("fields", [])}
@@ -29,21 +31,21 @@ def build(job_dir: Path, url: str) -> dict:
             continue
         step = {"label": q["label"], "type": q["type"], "required": q.get("required", False)}
         if ans.get("file") == "resume":
-            step["upload"] = str(job_dir / "resume.pdf")
+            step["upload"] = str(pdf)
         else:
             step["value"] = str(ans.get("value", ""))
         if q.get("options"):
             step["options"] = q["options"]
         steps.append(step)
-    cfg = (yaml.safe_load(MODE.read_text()) if MODE.exists() else {}) or {}
+    cfg = mode_config()
     blockers = _yolo_gate(job_dir, unanswered)
     return {
         "company": a.get("company", ""), "role": a.get("role", ""),
         "url": application_url(url), "ats": detect_ats(url),
-        "mode": cfg.get("mode", "review"),
+        "mode": cfg["mode"],
         "may_click_submit": not blockers,
         "submit_blockers": blockers,
-        "resume": str(job_dir / "resume.pdf"),
+        "resume": str(pdf),
         "steps": steps,
     }
 
@@ -78,13 +80,14 @@ def fill_script(job_dir: Path) -> str:
     """fill.js for this job: the deterministic part of filling (text, dropdowns, yes/no, free text already written in
     answers.yaml). Uploads, LinkedIn/Google sync, CAPTCHAs and Submit stay with the agent."""
     a = yaml.safe_load((Path(job_dir) / "answers.yaml").read_text()) or {}
+    pdf = resume_for_job(job_dir).resolve()
     rows = []
     for f in a.get("fields", []):
         r = {"label": f["label"]}
         if f.get("skip"):
             r["skip"] = True
         elif f.get("file"):
-            r["file"] = str((Path(job_dir) / "resume.pdf").resolve()) if f["file"] == "resume" else f["file"]
+            r["file"] = str(pdf) if f["file"] == "resume" else f["file"]
         else:
             r["value"] = str(f.get("value", ""))
         rows.append(r)

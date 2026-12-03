@@ -1,6 +1,6 @@
 ---
 name: write-answers
-description: Write free-text answers on application forms ("Why are you interested in X?", "Tell us about a project", "Anything else?") in the user's own voice, grounded in their resume and the company research. Use whenever answers.yaml has a textarea or open question.
+description: Write free-text application answers using specific examples of the user's own writing to match their voice in a professional register. Ground the content in the user's facts and company research. Use whenever answers.yaml has a textarea or open question.
 ---
 
 # Write answers in the user's voice
@@ -13,6 +13,21 @@ You write the whole answer; the goal is that it reads as written by the user, no
   their own pre-AI repo prose and commits, resume bullets -> `main/voice/samples.md`; sources in `main/voice.yaml`).
   Then have a strong-model subagent distill `samples.md` into `main/voice.md` and show it to the user once.
 - Samples and the card are personal data: never commit, quote or send them anywhere outside this machine.
+
+## Cite specific writing samples for each answer
+
+- Pick two or three user-authored sentences or short passages before drafting. Prefer writing that does similar
+  work to the answer, such as an essay paragraph that explains a tradeoff or a message that describes how a
+  project worked. Use a draft or notes the user wrote for this question when available, alongside a comparable
+  passage from their essays, original messages, or the numbered examples in `main/voice.md`. Check authorship
+  before relying on collaborative drafts, and skip AI-written passages.
+- Record the source and the feature to carry over in the local `answers-review.md` under the question. Use
+  locators a reviewer can find, such as a file and section, a numbered exemplar, or a dated user message and
+  its topic. For instance, cite a passage for its sentence rhythm or the way it connects a decision to its
+  reason. Keep these citations out of the answer sent to the employer.
+- Revise wording against those passages. Match the user's clause order, choice of connectors, and way of
+  introducing an example when they fit the question. Set the register from section 0 of the voice card.
+  Clean up filler, slang, and grammar for a hiring audience while keeping the user's reasoning intact.
 
 ## Answer the question (the most important rule)
 An answer is not a resume summary. Work out what the question is really asking, answer **that** in the first
@@ -48,14 +63,14 @@ Ask the user for their own draft and only refine it (clarity, flow, concision), 
 2. Decide the answer first (see above), then pick evidence: 1-2 true things the user did (main.yaml ids) and the
    specific company facts (research.md) that support it. One real company fact beats three generic ones.
    No invented motives, history, feelings or numbers.
-3. Write it in the voice card, at the register its section 0 sets (if the user asks to change formality, edit section 0, not the
-   exemplars): first person, plain words, the user's sentence length and connectors. Default
+3. Write and revise against the cited samples at the register set by the voice card's section 0. Use first
+   person, plain words, and the user's sentence length and connectors. Default
    60-120 words unless the form says otherwise. No greeting, no sign-off, no restating the question.
 4. Self-check, rewrite until all pass:
    - the first sentence answers the question; experience is supporting evidence, not the bulk
    - nothing from the never-use list; no sentence that would fit any other company
    - every claim traces to main.yaml / profile.yaml / research.md
-   - read it next to 2-3 exemplars from voice.md: same person?
+   - read it next to the cited passages and check which wording or sentence structure reflects them
 5. In `answers.yaml` record `source:` (main ids + research.md) and `voice: main/voice.md`.
 
 Yes/no, dropdowns, and factual fields are not this skill: answer those from `profile.yaml` (see `apply`).

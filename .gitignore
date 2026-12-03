@@ -18,6 +18,7 @@ jobs/*
 !jobs/example/
 jobs/example/*.pdf
 jobs/example/*.png
+jobs/example/.resume-approval
 
 # your search targets and watchlist (copy from the *.example.yaml files)
 search/criteria.yaml

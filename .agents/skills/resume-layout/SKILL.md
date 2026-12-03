@@ -37,7 +37,7 @@ change the fit, so rerun the loop below after any style change.
    - "last line is only a word or two" -> cut words so it fits on one line, or (only with true detail from main.yaml)
      lengthen it to a fuller second line. Cutting is usually better.
    - "N lines" -> split into two bullets (both from the same source) or tighten.
-   - keyword warnings -> fix the `keywords` list (exact, case-sensitive text that appears in a bullet).
+   - keyword warnings -> check exact, case-sensitive matches across the summary and bullets. Replace repeated or partial matches with specific phrases that occur once.
    - mixed periods -> drop the trailing period from every bullet.
 4. Rebuild. When the verdict is `OK` with no warnings, open `preview-1.png` and look at it once (step "Final look").
 
@@ -47,10 +47,11 @@ change the fit, so rerun the loop below after any style change.
   when main.yaml has one. No trailing period.
 - **Counts:** 4-8 bullets for the current/most relevant role, 2-4 for older roles, 1-3 per project. Most relevant first.
 - **Order inside a role:** the bullet that best matches the job's must-haves goes first.
-- **Keywords (bold):** put a `keywords:` list in draft.yaml, 8-15 items total, at most 2 per bullet. Choose short
-  phrases (1-3 words) that are both (a) in the job's requirements and (b) literally in your bullet text and true per
-  main.yaml: tools (`Kubernetes`, `PostgreSQL`), techniques (`event-driven architecture`), outcomes (`p99 latency 40%`).
-  Never bold whole sentences, generic words ("developed", "team"), or anything not in the posting's language.
+- **Keywords (bold):** choose a small set of short, exact phrases in `keywords:` that help a reader spot relevant
+  techniques, tools, or measurable outcomes. Usually one phrase per bullet is enough. Put each concept in bold
+  where the evidence is strongest. The template bolds every exact substring match in the summary and bullets,
+  so check that each phrase occurs once and matches whole words. A bare `API` can light up several bullets.
+  Choose a specific phrase such as `tool execution` where it describes work the role needs, or leave it plain.
 - **Skills:** a mapping of 2-4 groups, most relevant group first, e.g.
   `skills: {Backend: [gRPC, ...], Languages: [Python, ...], Infra & tooling: [Docker, ...]}`.
   Only items from main.yaml's skills (or tools named in included bullets).
@@ -65,8 +66,10 @@ change the fit, so rerun the loop below after any style change.
 
 ## Final look (`preview-1.png`)
 Check, and fix by editing content then rebuilding:
-- Bold words are spread out (not three in one corner), and each one is a term the posting asks for.
+- Emphasis is spread across the page. Check the PDF or PNG for repeated highlights, fragments of longer terms,
+  and bolding that draws attention away from more relevant work.
 - No line with a lone word; no bullet that looks much longer than its neighbors.
 - Spacing looks even; no section with a single orphan bullet at the very bottom.
-Then tell the user: the verdict line, what you added/cut and why, and show the PNG. The draft stays
-`approved: false`; the user approves, then `uv run hj build jobs/<slug>` makes the final `resume.pdf`.
+Then show the PNG, the verdict, and what you changed. The user can approve it in chat. Record that
+approval with `uv run hj approve jobs/<slug>`, then `uv run hj build jobs/<slug>` makes the final
+`Company - Role - Month Year - Resume.pdf`. Share the exact path printed by the command.

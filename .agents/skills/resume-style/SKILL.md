@@ -1,6 +1,6 @@
 ---
 name: resume-style
-description: Style rules for writing and polishing resume bullets (action verbs, quantified results, plain language, formatting). Use whenever drafting, tailoring, or editing resume text, including main/main.yaml and jobs/<slug>/draft.yaml.
+description: Style rules for writing and polishing resume bullets (action verbs, quantified results, plain language, formatting). Use whenever drafting, tailoring, or editing resume text in the master resume or a job draft.
 ---
 
 # Resume style
@@ -61,6 +61,10 @@ remain the author and the result must authentically represent them (AI alone ten
 - **Plain-English test:** could a recruiter with no engineering background tell why it matters? Translate jargon into
   an outcome ("cut page load time in half, so checkout felt instant" only if that inference is in the source;
   otherwise state just the measured comparison).
+- **Use relevant technical terms sparingly.** Read the posting for a few terms that clarify the work already
+  supported by the source. For example, "evaluated agent conversations across steps" can become "ran multi-turn
+  evals." Tie each term to a concrete action or outcome and skip filler
+  adjectives, keyword strings, and terms that imply extra scope or a tool the candidate did not use.
 - **Numbers need provenance.** Quote only figures present in `main/main.yaml` or a cited source, with the comparison
   baseline ("vs. seven competing tools"), and keep scope honest (pilot, single task, etc.).
 - Prefer 3-5 bullets for the most relevant role, 1-3 for older or less relevant ones. Aim for one page.

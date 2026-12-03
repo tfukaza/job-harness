@@ -1,10 +1,10 @@
 # How much the agent does on its own. Copy to main/mode.yaml (gitignored). Only YOU change `mode`.
-#   review : you approve every step (draft, PDF, answers) and click Submit yourself.        [default]
-#   assist : the agent does everything including Submit, but first asks you for anything only you can
+#   review : you approve every step (draft, PDF, answers) and click Submit yourself.
+#   assist : default. For requested applications, the agent can submit after reviewing and asking for details only you can
 #            answer (motives, interests, unknown facts) and records it in main/motivations.md.
 #   yolo   : fully autonomous; uses only recorded facts/motives, never asks, stops if something is missing.
 # Review agents (resume review + review-answers panel) run in every mode.
-mode: review
+mode: assist
 # How forms get filled:
 #   agent      : the agent fills the form in YOUR browser with its own browser/computer-use tool (Claude in Chrome,
 #                Claude or Codex computer use, cmux-cua, chrome-devtools MCP...) from `hj plan`. Your sign-ins work. [default]

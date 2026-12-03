@@ -285,15 +285,24 @@ def intake(target: str, company: str = "", role: str = ""):
 
 
 @app.command()
+def approve(job_dir: Path):
+    """Record explicit user approval of this draft version without editing draft.yaml."""
+    from .build import record_approval
+    record_approval(job_dir)
+    typer.echo(f"Recorded user approval for {job_dir / 'draft.yaml'}")
+
+
+@app.command()
 def build(job_dir: Path,
           preview: bool = typer.Option(False, "--preview", help="Render an unapproved draft to preview.pdf/png"),
           style: str = typer.Option(None, "--style", help="Use a preset from templates/styles/ (e.g. rails) "
                                     "instead of main/resume-style.yaml")):
-    """Render resume.pdf (+ png) from draft.yaml, auto-fitted to one full page; reports fill and layout warnings."""
+    """Render a resume PDF and PNG from draft.yaml, with page fit and layout warnings."""
     from .build import build as do
     out, f = do(job_dir, preview, style)
     p = f.preset
-    typer.echo(f"{out}  (+ {out.stem}-1.png)")
+    image_stem = "preview" if preview else "resume"
+    typer.echo(f"{out}  (+ {image_stem}-1.png)")
     typer.echo(f"{f.verdict}: {f.advice}  [size {p['size']}pt, lead {p['lead']}em, gap {p['gap']}em]")
     for w in f.warnings:
         typer.echo(f"warn: {w}")
@@ -302,14 +311,15 @@ def build(job_dir: Path,
 @app.command()
 def apply(job_dir: Path, url: str,
           submit: bool = typer.Option(False, "--submit", help="assist/yolo mode only: click Submit if every gate passes")):
-    """Open the portal, fill answers.yaml, attach resume.pdf; you submit (or gated auto-submit with --submit)."""
+    """Fill the portal and attach the final resume; you submit (or gated auto-submit with --submit)."""
     from .apply import run_apply
+    from .resume_files import resume_for_job
     r = run_apply(job_dir, url, submit)
     if submit and r.get("submitted"):
         import yaml as _y
         a = _y.safe_load((Path(job_dir) / "answers.yaml").read_text()) or {}
         from . import tracker as _t
-        typer.echo(_t.add(a.get("company", ""), a.get("role", ""), url, str(Path(job_dir) / "resume.pdf"),
+        typer.echo(_t.add(a.get("company", ""), a.get("role", ""), url, str(resume_for_job(job_dir)),
                           "", "auto-submitted (assist/yolo mode)", "applied"))
 
 
@@ -364,11 +374,12 @@ def submitted(job_dir: Path, url: str = typer.Option("", help="Posting URL (defa
     import json as _j
     import yaml as _y
     from . import tracker as _t
+    from .resume_files import resume_for_job
     jd = Path(job_dir)
     a = _y.safe_load((jd / "answers.yaml").read_text()) or {}
     if not url and (jd / "fill-plan.json").exists():
         url = _j.loads((jd / "fill-plan.json").read_text()).get("url", "")
-    typer.echo(_t.add(a.get("company", ""), a.get("role", ""), url, str(jd / "resume.pdf"), "", note, "applied"))
+    typer.echo(_t.add(a.get("company", ""), a.get("role", ""), url, str(resume_for_job(jd)), "", note, "applied"))
 
 
 @app.command()

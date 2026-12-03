@@ -1,6 +1,6 @@
 ---
 name: tailor-resume
-description: Tailor the main resume to a specific job and company. Researches the company and role first, builds a relevance map against main/main.yaml, then writes jobs/<slug>/draft.yaml with a rationale per pick. Use when the user wants a resume for a job.
+description: Tailor the main resume to a specific job and company. Research the company and role, map relevant experience from the master resume, and write a job draft with a rationale per pick.
 ---
 
 # Tailor resume
@@ -53,7 +53,7 @@ Rules for the map:
 
 ## 4. Write `jobs/<slug>/draft.yaml`
 Follow `jobs/example/draft.yaml`:
-- `approved: false` (always; only the user flips it)
+- `approved: false` on every new draft
 - every bullet has `source` (main id) and `rationale` that says *why this matters to this company*
 - an `omitted:` list for notable items left out, with why
 
@@ -62,6 +62,7 @@ Follow `jobs/example/draft.yaml`:
 - Self-check before showing the user: are the items marked `core` actually the most prominent on the page? Would the
   hiring manager see their own product's problems in the first third? If not, revise.
 - Show `preview-1.png`, the research findings (3-5 lines), and what you chose to emphasize and why.
-- Tell the user to review/edit `draft.yaml`, set `approved: true`, then run `uv run hj build jobs/<slug>`.
+- Ask the user to approve the preview in chat. Record their explicit approval with `uv run hj approve jobs/<slug>`
+  and continue with the `apply` skill. The user can also approve by setting `approved: true` themselves.
 
 `build --preview` is always fine. Never run the final build or apply yourself until the user confirms the draft is approved.

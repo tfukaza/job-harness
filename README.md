@@ -18,7 +18,7 @@ A human-in-the-loop job application harness, built to be driven by a coding agen
 
 ## Workflow
 1. **Find:** say "find me jobs". Like or dislike each job and say why; the next round learns from it.
-2. **Tailor:** pick a job. The agent researches the company and drafts a resume; you edit and approve it.
+2. **Tailor:** pick a job. The agent researches the company and drafts a resume. You can approve the preview in chat, and the agent records approval for that version with `hj approve`.
 3. **Apply:** the agent fills the form and attaches the PDF. You review and press Submit.
 4. **Track:** the tracker and your inbox follow each application from applied to offer.
 
@@ -33,8 +33,8 @@ Pick a style with `base:` in `main/resume-style.yaml`. Click a picture for the P
 - Setup installs what's missing (asking first), turns your resume into `main/main.yaml`, interviews you for your
   profile, and sets your search criteria.
 - Your personal files (resume, profile, jobs, tracker, search results) are gitignored and stay on your machine.
-- How much the agent does on its own is set in `main/mode.yaml`: `review` (default, you approve everything),
-  `assist` or `yolo`.
+- The harness defaults to `assist` for applications you request. Set `mode: review` in `main/mode.yaml`
+  to approve each step and submit yourself, or use `mode: yolo` to rely on saved answers.
 - Rules, commands and every option for agents: [AGENTS.md](AGENTS.md).
 
 ## Credits

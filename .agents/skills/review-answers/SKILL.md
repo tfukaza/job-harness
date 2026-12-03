@@ -23,7 +23,10 @@ quoting the exact words and giving a concrete rewrite.
    mostly a resume summary? Could it be pasted under a different question unchanged?
 3. **Truth**: Every factual claim and every stated motive traces to main.yaml, profile.yaml, research.md, or the
    user's recorded preferences; qualifiers in `note:` fields kept (e.g. "at startup", "pilot"). Flag inflation.
-4. **Voice**: Compare with the exemplars and section 0 of voice.md. Same person, at the formality set there?
+4. **Voice**: Read the question's local writing-sample citations in `answers-review.md` and compare the
+   answer directly with those passages. Name a specific choice in the answer's phrasing or structure and
+   show how it matches or departs from the user's writing. Check that it reads naturally at the professional
+   register set by section 0 of `main/voice.md`. If the citations or the match are missing, request a revision.
 5. **Hiring-manager read** (strongest model): Read it as the hiring manager at this company. What do you learn about
    the applicant that the resume did not tell you? Is anything vague, odd, or a red flag? What one change would
    make it more convincing?
@@ -33,6 +36,7 @@ quoting the exact words and giving a concrete rewrite.
   conflict, truth beats voice beats style. Then rerun only the lenses that said REVISE.
 - Stop after 2 rounds. If something still fails, show the user the answer and the open findings (in assist/yolo mode,
   hand over to the user instead of submitting).
-- Save a short log to `jobs/<slug>/answers-review.md` (round, lens, verdict, key findings). When every lens
+- Append a short log to `jobs/<slug>/answers-review.md` (round, lens, verdict, key findings), keeping the local
+  writing-sample citations with their questions. When every lens
   passes, append a line `FINAL: PASS` (the auto-submit gate checks for it).
 - Runs in every mode. In `review` mode, show the user the answer plus the open findings; they decide.

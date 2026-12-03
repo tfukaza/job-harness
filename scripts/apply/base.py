@@ -3,14 +3,14 @@
 Flow per job:
   1. `hj form <job> <url>`   headless: list the form's questions -> jobs/<slug>/form.json
   2. the agent writes jobs/<slug>/answers.yaml (every question, each answer with a `source`)
-  3. `hj apply <job> <url>`  headed: fill answers + attach resume.pdf, then wait for the USER to submit (default)
+  3. `hj apply <job> <url>`  headed: fill answers + attach the final resume, then wait for the USER to submit (default)
      `hj apply ... --submit` ASSIST/YOLO MODE ONLY: also clicks Submit, if every gate below passes.
 
 Auto-submit gates (assist and yolo modes) (all must hold, else it stops before Submit and hands over to the user):
-  - main/mode.yaml has mode assist or yolo (set by the user)
+  - effective mode is assist or yolo (assist by default, with overrides in main/mode.yaml)
   - free-text answers passed the review-answers panel (answers-review.md has `FINAL: PASS`)
   - jobs/<slug>/review.md first line is `VERDICT: PASS` (written by the review agent)
-  - draft.yaml approved, resume.pdf present
+  - draft.yaml approved, final resume PDF present
   - every question on the form has an answer or `skip: true` (and nothing required is skipped)
   - no visible CAPTCHA / human-verification challenge (never solved or bypassed; the user takes over)
   - the daily cap in mode.yaml is not exceeded and this company/role is not already in the tracker
@@ -23,9 +23,11 @@ from pathlib import Path
 import yaml
 
 from .. import ROOT
+from ..resume_files import resume_for_job
 
 PROFILE = ROOT / "main" / "profile.yaml"
 MODE = ROOT / "main" / "mode.yaml"
+DEFAULT_MODE = "assist"
 BROWSER_PROFILE = ROOT / ".browser-profile"
 SUBMIT_TEXTS = ("Submit Application", "Submit application", "Submit")
 
@@ -202,7 +204,7 @@ def _fill_entry(page, entry, kind: str, ans: dict, pdf: Path) -> str:
         if ans.get("file") == "resume":
             entry.locator("input[type=file]").first.set_input_files(str(pdf))
             page.wait_for_timeout(1500)
-            return "attached resume.pdf"
+            return f"attached {pdf.name}"
         return "skipped (no file)"
     if v in (None, ""):
         return "skipped (blank)"
@@ -357,7 +359,7 @@ def check_fill(job_dir: Path, url: str) -> dict:
     from .plan import fill_script, verify_script
     job_dir = Path(job_dir)
     js = fill_script(job_dir)
-    pdf = job_dir / "resume.pdf"
+    pdf = resume_for_job(job_dir)
     if not pdf.exists():
         pdf = job_dir / "preview.pdf"          # dry run before approval: test the upload with the preview
     with sync_playwright() as pw:
@@ -394,11 +396,16 @@ def _captcha_visible(page) -> bool:
     return False
 
 
+def mode_config() -> dict:
+    local = (yaml.safe_load(MODE.read_text()) or {}) if MODE.exists() else {}
+    return {"mode": DEFAULT_MODE, **local}
+
+
 def _yolo_gate(job_dir: Path, unanswered: list[str]) -> list[str]:
     why = []
-    cfg = (yaml.safe_load(MODE.read_text()) if MODE.exists() else {}) or {}
-    if cfg.get("mode") not in ("assist", "yolo"):
-        why.append(f"mode is {cfg.get('mode', 'review')!r}; auto-submit needs assist or yolo (main/mode.yaml, set by the user)")
+    cfg = mode_config()
+    if cfg["mode"] not in ("assist", "yolo"):
+        why.append(f"mode is {cfg['mode']!r}; auto-submit needs assist or yolo (see main/mode.yaml)")
     review = job_dir / "review.md"
     if not review.exists() or not review.read_text().startswith("VERDICT: PASS"):
         why.append("review.md is missing or not 'VERDICT: PASS'")
@@ -429,9 +436,9 @@ def run_apply(job_dir: Path, url: str, submit: bool = False) -> dict:
     from playwright.sync_api import sync_playwright
 
     job_dir = Path(job_dir)
-    pdf = job_dir / "resume.pdf"
+    pdf = resume_for_job(job_dir)
     if not pdf.exists():
-        raise SystemExit("resume.pdf missing. Run `hj build` first.")
+        raise SystemExit(f"Resume PDF missing: {pdf}. Run `hj build` first.")
     if not (job_dir / "answers.yaml").exists():
         raise SystemExit("answers.yaml missing. Run `hj form` and write answers first (see the apply skill).")
     answers = _answers(job_dir)
@@ -510,7 +517,7 @@ def run_apply(job_dir: Path, url: str, submit: bool = False) -> dict:
                 if any(k in body for k in ("error verifying your application", "verification failed",
                                            "please complete the captcha", "something went wrong")):
                     report["stopped"] = ("the site rejected the automated submit (bot/verification check). Finish in "
-                                         "the browser: re-attach resume.pdf if it was cleared, then click Submit yourself")
+                                         "the browser: re-attach the final resume if it was cleared, then click Submit yourself")
                     break
                 if any(k in body for k in ("thank you", "application submitted", "thanks for applying",
                                            "successfully submitted", "we've received", "application was successfully")):

@@ -5,7 +5,7 @@ description: Apply to one job end to end, including Submit, in assist or yolo mo
 
 # Auto apply (assist and yolo modes)
 
-Mode comes from `main/mode.yaml` (only the user sets it; see AGENTS.md "Modes"):
+The harness defaults to `assist`. The user can override it in `main/mode.yaml` (see AGENTS.md "Modes"):
 - **assist**: before writing answers, ask the user anything only they can answer (why this company/role, interests,
   facts not in main.yaml/profile.yaml). Record each answer in `main/motivations.md` so it is reused next time.
   Everything else, including Submit, runs without asking.
@@ -15,8 +15,8 @@ The user has delegated the ⛔ gates to **review agents**. Everything else in AG
 facts, never solve or bypass a CAPTCHA, never answer a question you have no source for. When in doubt, stop and hand
 over to the user (that is a normal, successful outcome, not a failure).
 
-Preconditions: `main/mode.yaml` has `mode: assist` or `mode: yolo` (only the user sets it). The posting passed `find-jobs`
-filters (years range, not blocked). Not already in the tracker.
+Preconditions: the user requested the application, the effective mode is `assist` or `yolo`, the posting passed
+`find-jobs` filters (years range, not blocked), and the application is not already in the tracker.
 
 ## Steps (job dir `jobs/<slug>/`)
 1. `new-job`: `hj intake` (if the page is JS-rendered, use the `hj assess prep` text for `job.md`).

@@ -17,7 +17,8 @@ user's browser. It also catches embedded forms (company sites that wrap Greenhou
 ## 1. Get the plan
 `uv run hj plan jobs/<slug> <posting-url>` -> prints and writes `jobs/<slug>/fill-plan.md` (+ `.json`): the URL, each
 question with the exact value (or the file to upload), and `Submit: allowed` or `NOT allowed` with reasons.
-Needs `form.json` (`hj form`), `answers.yaml`, and the final `resume.pdf` (`hj build`).
+Needs `form.json` (`hj form`), `answers.yaml`, and the final PDF from `hj build`.
+Use the named PDF path from the plan for the upload and tracker.
 
 ## 2. Pick your tool (first one available wins)
 1. A tool that reads the page structure in the user's real browser (e.g. Claude in Chrome, a browser extension,
