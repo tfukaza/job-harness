@@ -58,15 +58,29 @@ remain the author and the result must authentically represent them (AI alone ten
 - **Never add facts.** Style edits may reword; they may not add employers, titles, dates, tools, or numbers
   that are not in `main/main.yaml` (see AGENTS.md).
 - **One bullet = verb + what you did + result/scale**, one to two lines. Lead with the result when it is the strongest part.
-- **Plain-English test:** could a recruiter with no engineering background tell why it matters? Translate jargon into
-  an outcome ("cut page load time in half, so checkout felt instant" only if that inference is in the source;
-  otherwise state just the measured comparison).
+- **Give the first bullet context and an achievement.** For each role or project, use the first bullet to
+  explain what the main project, product, or responsibility was and what you accomplished. A short phrase
+  about what it did or who used it should give readers enough context to understand the bullets that follow.
+  A one-bullet entry still needs both. Keep bullets about the same initiative together, and introduce a
+  second initiative before describing its implementation. Lead with the work most relevant to the role.
+- **Write for a recruiter with no technical or domain background.** Use everyday language to explain what
+  the work accomplished. Keep useful technical terms and pair them with a concrete result, finding, or
+  metric the reader can understand. “Cut operating costs by 10% by optimizing Kubernetes deployments”
+  pairs the mechanism with a clear outcome. When there is no measured result, explain what the work
+  let a person do or what it helped them learn.
 - **Use relevant technical terms sparingly.** Read the posting for a few terms that clarify the work already
   supported by the source. For example, "evaluated agent conversations across steps" can become "ran multi-turn
   evals." Tie each term to a concrete action or outcome and skip filler
   adjectives, keyword strings, and terms that imply extra scope or a tool the candidate did not use.
-- **Numbers need provenance.** Quote only figures present in `main/main.yaml` or a cited source, with the comparison
-  baseline ("vs. seven competing tools"), and keep scope honest (pilot, single task, etc.).
+- **Give benchmarks a baseline and scope.** Use figures supported by `main/main.yaml` or a cited
+  source. State what was measured, what it was compared with, and the relevant conditions, such as
+  startup or a single task on the same model. Include correctness when it makes the comparison
+  meaningful. If the baseline or workload is unknown, use a documented achievement instead.
+- **Proofread the summary and opening bullets on their own.** They should tell a recruiter what each
+  entry is about and why it matters. Use the summary for relevant evidence such as adoption, a
+  shipped capability, or a measured result. Give each following bullet a distinct contribution.
+  Read the full resume in order and trim repeated phrases, project descriptions, and overlapping
+  claims. Keep supporting bullets together so the reader can follow each initiative.
 - Prefer 3-5 bullets for the most relevant role, 1-3 for older or less relevant ones. Aim for one page.
 - Visual layout (page fill, bold keywords, spacing, skills groups) is the `resume-layout` skill; the template and
   `hj build` own fonts and spacing, so never adjust those by hand.
