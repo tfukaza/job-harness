@@ -8,7 +8,7 @@ This repo turns the user's `main/main.yaml` into tailored resumes and helps them
    **Only exception: assist and yolo modes** (see "Modes"). The default is assist and the user can override it in
    `main/mode.yaml`. For a requested application, review agents
    stand in for the user at the ⛔ gates and `hj apply --submit` submits, behind hard gates (resume review PASS,
-   answers panel PASS, every question answered from a source, no CAPTCHA, daily cap, no duplicates). Never solve
+   answers panel PASS, every question answered from a source, no CAPTCHA, configured daily cap if enabled, no duplicates). Never solve
    or bypass a CAPTCHA.
 2. **Never invent facts.** Every bullet in a `draft.yaml` must trace to `main/main.yaml`. You may reword for clarity, relevance and concision; you may not add employers, titles, dates, skills, tools, or metrics that are not in the main resume.
 3. **Always go through the draft.** Write `jobs/<slug>/draft.yaml` with `approved: false` and a `rationale` for every pick and notable omission. In review mode, the user can approve in chat. Record that explicit decision with `hj approve <job-dir>` for each approved draft. This records the draft version without editing its YAML. The user may also set `approved: true` directly. `hj build` requires one of these approvals.
@@ -65,6 +65,8 @@ In `review` mode they advise; in `assist`/`yolo` their PASS is the gate. `auto-a
 6. `check-email` skill: finds replies, proposes tracker updates. ⛔ User confirms each one.
    `track` skill / `hj track status <id> interview` as things progress.
    Statuses: `applied, screen, interview, offer, rejected, withdrawn`.
+7. For interview study guides, mock rounds or targeted prep, use `interview-prep`. Keep personal
+   study materials local under `study/`. Preparation does not change the application tracker.
 
 ### The job-hunt loop (feedback improves the next round)
 - Each round: `hj prefs` (what was learned) -> `hj search [--yc]` -> `assess-postings` on ~15 candidates -> `hj rate`
@@ -108,7 +110,7 @@ In `review` mode they advise; in `assist`/`yolo` their PASS is the gate. `auto-a
 
 ## Skills (agent-agnostic playbooks)
 Plain-markdown playbooks in `.agents/skills/<name>/SKILL.md`: `setup-profile`, `find-jobs`, `assess-postings`,
-`estimate-comp`, `new-job`, `tailor-resume`, `resume-style`, `resume-layout`, `write-answers`, `review-answers`, `fill-in-browser`, `auto-apply`, `apply`, `track`, `check-email`. If your agent has no native skill loader, read the
+`estimate-comp`, `new-job`, `tailor-resume`, `resume-style`, `resume-layout`, `write-answers`, `review-answers`, `fill-in-browser`, `auto-apply`, `apply`, `track`, `check-email`, `interview-prep`. If your agent has no native skill loader, read the
 matching file and follow it as written. (`.claude/skills` is a symlink to `.agents/skills`.) Deterministic work is in
 the CLI; you do only judgment steps (scoring fit, tailoring, wording, launching cheap subagents).
 
@@ -118,6 +120,7 @@ main/            main.yaml, profile.yaml, mail.yaml, resume-style.yaml (user's, 
 search/          criteria.yaml, companies.yaml (user's); inbox.csv, feedback.csv, preferences.yaml, postings/ (generated, ignored)
 jobs/<slug>/     job.md, draft.yaml, and the named resume PDF per application (ignored; jobs/example is a tracked sample)
 tracker/         applications.csv (ignored)
+study/           private interview guides, practice material and whiteboards (ignored)
 templates/       resume.typ (Typst template)
 scripts/         the `hj` CLI
 ```

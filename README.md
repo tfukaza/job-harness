@@ -15,12 +15,14 @@ A human-in-the-loop job application harness, built to be driven by a coding agen
 - **Write form answers** in your own voice, checked by a panel of reviewer agents.
 - **Fill application forms** in your own browser, then stop for you to submit.
 - **Track applications** and read job email (read-only) for replies and interview invites.
+- **Prepare for interviews** with [interview-prep](.agents/skills/interview-prep/SKILL.md). Ask for a quick rehearsal, a mock interview or an offline study guide with editable system design diagrams.
 
 ## Workflow
 1. **Find:** say "find me jobs". Like or dislike each job and say why; the next round learns from it.
 2. **Tailor:** pick a job. The agent researches the company and drafts a resume. You can approve the preview in chat, and the agent records approval for that version with `hj approve`.
 3. **Apply:** the agent fills the form and attaches the PDF. You review and press Submit.
 4. **Track:** the tracker and your inbox follow each application from applied to offer.
+5. **Prepare for an interview.** Try “Use `$interview-prep` to build a study guide for my upcoming system design round” or “Give me a 15-minute hiring manager mock.” New guides stay local in `study/<job-slug>/`.
 
 ## Resume samples
 Pick a style with `base:` in `main/resume-style.yaml`. Click a picture for the PDF (the sample person is fictional).

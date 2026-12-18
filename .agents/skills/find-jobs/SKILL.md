@@ -1,6 +1,6 @@
 ---
 name: find-jobs
-description: Iterative job hunt. Pull postings, score a few candidates against the main resume and past feedback, show them, record the user's likes/dislikes, and apply what was learned to the next round. Use when the user wants to look for jobs.
+description: Find companies or roles, including missed openings at companies previously considered. Check current preferences and recruiting activity before shortlisting, then rank matches and collect feedback.
 ---
 
 # Find jobs (iterative, feedback-driven)
@@ -11,8 +11,25 @@ description: Iterative job hunt. Pull postings, score a few candidates against t
 State lives in gitignored files: `search/inbox.csv` (postings), `search/feedback.csv` (every verdict + reason),
 `search/preferences.yaml` (learned weights, hard blocks, notes). Read `hj prefs` first so the new round uses past feedback.
 
+## Before shortlisting companies
+
+Run this check at the start of every round, including company-only lists, revisits and cached results.
+
+- Run `uv run hj prefs` and read `search/criteria.yaml`. Apply current user instructions, hard exclusions,
+  industry and role preferences, and feedback reasons before ranking. Check what the company does and what
+  the role involves even when its name and title pass the CLI filters.
+- Run `uv run hj track list` and check recent recruiting correspondence with `check-email` (read-only).
+  Include user updates and interviews arranged outside the harness. A tracker row may still say `applied`
+  after an interview is scheduled. If mail is unavailable, disclose the gap and use the available evidence.
+- Exclude the entire company from recommendations and new applications during an active process, including
+  recruiter screen invitations, interviews and pending offers. Match company aliases across boards and roles.
+  Check for later messages ending the process. An application receipt alone only rules out the same opening.
+  If evidence of an active process is unresolved, hold that company out and continue with the others.
+- Keep temporary exclusions local to the round. Do not change tracker statuses or permanent blocks without
+  user confirmation. Recheck eligibility before presenting results from `hj batch` or `hj show`.
+
 ## One round
-1. **Learn context.** `uv run hj prefs`. Read the notes, blocks, and the recent verdicts with reasons.
+1. **Check current preferences and recruiting activity** as described above.
 2. **Pull.** `uv run hj search` (add `--yc` for YC startups). Blocked companies/titles are dropped automatically.
    For wider coverage, WebSearch roles matching `search/criteria.yaml` outside the watchlist; add ATS slugs to
    `search/companies.yaml` and say what you added. No LinkedIn/Indeed scraping.

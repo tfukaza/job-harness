@@ -9,7 +9,7 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const norm = (s) => (s || "").replace(/[✱*]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
   const CONTAINERS = [
-    "[class*=application-form-field-entry]",                   // Ashby
+    "[class*=application-form-field-entry], fieldset.ashby-application-form-input-radio-group",                   // Ashby
     "li.application-question",                                 // Lever
     ".select__container", ".phone-input__phone", ".field-wrapper", // Greenhouse
     "[data-hj-block]",                                         // generic fallback (blocks.js)
@@ -73,6 +73,10 @@
     // radio/checkbox sets: every option's text is always on the page, so only a CHECKED option with that label counts
     const pressable = [...c.querySelectorAll("button[aria-pressed]")];          // Ashby yes/no buttons
     if (pressable.length) return pressable.some((b) => b.getAttribute("aria-pressed") === "true" && norm(b.innerText) === norm(v));
+    // Ashby can nest optional messaging consent radios under the phone field.
+    const phone = c.querySelector("input[type=tel]");
+    if (phone && v.replace(/\D/g, "").length >= 7)
+      return phone.value.replace(/\D/g, "") === v.replace(/\D/g, "");
     const choices = [...c.querySelectorAll("input[type=radio], input[type=checkbox]")];
     if (choices.length) {
       const lab = (i) => norm(i.labels && i.labels[0] ? i.labels[0].innerText : i.parentElement.innerText);
@@ -103,7 +107,7 @@
   };
   function requiredEmpty() {
     return containers().filter((c) => /[*✱]/.test((c.querySelector("label, .application-label") || c).innerText.split("\n")[0] || "")
-      || c.querySelector("[required], [aria-required=true]"))
+      || c.querySelector("[required], [aria-required=true], .ashby-application-form-question-title[class*=_required_]"))
       .filter((c) => {
         const isFileQ = ANSWERS.some((a) => a.file && norm(a.label) === questionText(c));
         if (isFileQ) return !/\.(pdf|docx?)\b/i.test(c.innerText) && !/\.(pdf|docx?)\b/i.test(document.body.innerText)

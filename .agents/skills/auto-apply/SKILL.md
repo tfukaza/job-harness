@@ -16,7 +16,9 @@ facts, never solve or bypass a CAPTCHA, never answer a question you have no sour
 over to the user (that is a normal, successful outcome, not a failure).
 
 Preconditions: the user requested the application, the effective mode is `assist` or `yolo`, the posting passed
-`find-jobs` filters (years range, not blocked), and the application is not already in the tracker.
+`find-jobs` filters, and the application is not already in the tracker. Repeat the
+[company and preference check](../find-jobs/SKILL.md#before-shortlisting-companies) for this employer,
+including direct links and saved picks. Stop if the company or role is excluded.
 
 ## Steps (job dir `jobs/<slug>/`)
 1. `new-job`: `hj intake` (if the page is JS-rendered, use the `hj assess prep` text for `job.md`).
@@ -64,7 +66,7 @@ Preconditions: the user requested the application, the effective mode is `assist
 5b. `uv run hj fill-check jobs/<slug> <url>` until it prints READY (fix answers.yaml for every non-OK row).
 6. Submit: if `main/mode.yaml` has `browser: agent` (default), run `uv run hj plan jobs/<slug> <url>` and follow the
    `fill-in-browser` skill in the user's own browser. If `browser: playwright`, run `uv run hj apply jobs/<slug> <url> --submit`. The command re-checks every gate (mode assist/yolo, review PASS, answers panel PASS,
-   all questions answered, no visible CAPTCHA, daily cap, not a duplicate), clicks Submit, waits for a
+   all questions answered, no visible CAPTCHA, daily cap if enabled, not a duplicate), clicks Submit, waits for a
    confirmation, screenshots `form-after-submit.png`, and adds the tracker row. If it stops, tell the user exactly
    why; the browser stays open for them.
 7. Report to the user: submitted or stopped, the review verdict and its top notes, and the files to look at.

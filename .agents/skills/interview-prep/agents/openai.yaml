@@ -1,0 +1,4 @@
+interface:
+  display_name: "Interview Prep"
+  short_description: "Research and write role-specific interview guides"
+  default_prompt: "Use $interview-prep to prepare me for my upcoming interview using the role and confirmed round details."

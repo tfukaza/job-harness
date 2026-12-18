@@ -5,6 +5,9 @@ description: Build the approved resume PDF and open the application portal with 
 
 # Apply
 
+Before preparing an application, repeat the [company and preference check](../find-jobs/SKILL.md#before-shortlisting-companies)
+for this employer, including direct links and previously approved drafts. Stop if the company or role is excluded.
+
 In review mode, explicit approval in chat counts for the draft or set of drafts the user reviewed.
 Record it with `uv run hj approve jobs/<slug>` for each approved draft. This leaves `draft.yaml` as-is
 and records approval for the current version. A draft edit requires new approval. A user-set

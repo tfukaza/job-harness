@@ -32,3 +32,6 @@ search/feedback.csv
 search/preferences.yaml
 search/yc_boards.yaml
 tracker/applications.csv
+
+# Local interview study notes
+/study/

@@ -13,7 +13,7 @@ Auto-submit gates (assist and yolo modes) (all must hold, else it stops before S
   - draft.yaml approved, final resume PDF present
   - every question on the form has an answer or `skip: true` (and nothing required is skipped)
   - no visible CAPTCHA / human-verification challenge (never solved or bypassed; the user takes over)
-  - the daily cap in mode.yaml is not exceeded and this company/role is not already in the tracker
+  - any configured daily cap is respected and this company/role is not already in the tracker
 """
 import json
 import time
@@ -102,7 +102,7 @@ def application_url(url: str) -> str:
 
 def _entries(page):
     """Question blocks. Ashby has explicit field entries; elsewhere fall back to labelled inputs."""
-    for sel in ("[class*=application-form-field-entry]",   # Ashby
+    for sel in ("[class*=application-form-field-entry], fieldset.ashby-application-form-input-radio-group",  # Ashby
                 "li.application-question"):                # Lever
         loc = page.locator(sel)
         if loc.count():
@@ -154,7 +154,7 @@ def _kind(entry) -> dict:
 
 
 def _required(entry) -> bool:
-    if entry.locator("[required], [aria-required=true]").count():
+    if entry.locator("[required], [aria-required=true], .ashby-application-form-question-title[class*=_required_]").count():
         return True
     head = " ".join(entry.inner_text().split("\n")[:2])
     return "*" in head or "✱" in head
@@ -422,7 +422,8 @@ def _yolo_gate(job_dir: Path, unanswered: list[str]) -> list[str]:
     from .. import tracker
     rows = tracker.load()
     today = sum(1 for r in rows if r.get("date_applied", "") == date.today().isoformat())
-    if today >= int(cfg.get("max_per_day", 5)):
+    daily_cap = cfg.get("max_per_day", 5)
+    if daily_cap is not None and today >= int(daily_cap):
         why.append(f"daily cap reached ({today})")
     meta = yaml.safe_load((job_dir / "answers.yaml").read_text()) or {}
     for r in rows:
